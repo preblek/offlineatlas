@@ -1,0 +1,22 @@
+.comparison-view {max-width:1600px}
+.comparison-maps {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:12px;gap:16px}
+.comparison-panel {min-width:0}
+.comparison-panel h2,.comparison-panel p {margin:8px 12px}
+.comparison-panel svg {display:block;width:100%;height:auto;touch-action:none;background:#fafbf7;cursor:grab}
+.comparison-panel svg:focus {outline:2px solid #176f70;outline-offset:2px}
+.comparison-panel svg path:focus {outline:none;stroke:#b45d32;stroke-width:3px}
+.comparison-view .panel {margin-bottom:16px}
+.comparison-view #legend-items {display:block;width:100%;max-width:1100px;height:auto}
+.comparison-view .legend h2 {font-size:1.15rem}
+.comparison-view .comparison-details,.comparison-view .comparison-search {padding:20px}
+.comparison-view .comparison-details p {font-size:1.15rem}
+.comparison-view #search-results {display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;max-height:180px;overflow:auto}
+.comparison-view #entity-search {max-width:420px}
+.comparison-view .table-scroll {max-height:360px}
+.comparison-view .population-details {padding:18px 22px}
+.comparison-view .population-details summary {font-size:15px}
+.comparison-view .population-details p {overflow-wrap:anywhere}
+.comparison-panel svg[id$="population"] {cursor:default;touch-action:auto}
+.comparison-view .panel>h2,.comparison-view .panel>#table-note {margin:18px 22px}
+.comparison-view .downloads {flex-wrap:wrap;margin:18px 0}
+@media(max-width:750px){.comparison-maps{grid-template-columns:minmax(0,1fr)}.comparison-view .toolbar{gap:12px}.comparison-view #legend-items{min-width:560px}.comparison-view #legend{overflow-x:auto}}

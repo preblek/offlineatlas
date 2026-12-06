@@ -15,6 +15,13 @@ it more room than an embedded frame.
 ## Maps and change over time
 
 <div class="atlas-gallery">
+<section class="atlas-demo" aria-label="Life expectancy comparison">
+<a class="atlas-thumb" href="../demos/life-expectancy-comparison.html" aria-label="Open life expectancy comparison"><img src="../images/life-expectancy-population.png" alt="Life expectancy maps and population-share bars for 1960 and 2024 with one shared legend" loading="lazy"></a>
+<h3>Life expectancy in two periods</h3>
+<p>Compare two years side by side with linked pan, zoom and selection. Download both maps as one SVG/PNG figure or create an editable static comparison in R. Population bars use the same colors and explicit world-population totals.</p>
+<p class="atlas-links"><a href="compare-periods.html">Walkthrough</a><a href="../demos/life-expectancy-comparison.html">Open demo</a><a href="../demos/life-expectancy-comparison.html" download>Download HTML</a><a href="../examples/life_expectancy.R">R code</a><a href="../images/life-expectancy-population.pdf" download>Maps and bars PDF</a><a href="../images/life-expectancy-comparison.pdf" download>Maps-only PDF</a><a href="../demos/life-expectancy-timeline.html">Single-map timeline</a></p>
+<p class="atlas-note">World Bank WDI, five-period snapshot from 1960 to 2024, CC BY 4.0. Natural Earth present-day boundaries, public domain. Country life expectancy at birth in years; population shares calculated from same-year populations. Gray retains unclassified population. Unavailable values remain distinct.</p>
+</section>
 <section class="atlas-demo" aria-label="OFAC penalties by US state">
 <a class="atlas-thumb" href="../demos/ofac-states-2025-customized.html" aria-label="Open OFAC penalties by state"><img src="../images/ofac-average-2025.png" alt="Average recorded OFAC penalty by state, with blue positive values and gray zeros" loading="lazy"></a>
 <h3>OFAC penalties by US state</h3>

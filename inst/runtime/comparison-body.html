@@ -1,0 +1,26 @@
+<header class="masthead"><span class="brand">OFFLINE ATLAS</span><span class="badge">Standalone prototype · {{PACKAGE_VERSION}}</span></header>
+<main class="comparison-view">
+  <section class="intro"><p class="eyebrow">COMPARE TWO PERIODS</p><h1 id="title"></h1><p id="description" class="lede"></p><p id="notice" class="notice"></p></section>
+  <section class="toolbar" aria-label="Comparison controls">
+    <label>Left period<select id="left-year"></select></label>
+    <label>Right period<select id="right-year"></select></label>
+    <button id="swap-years">Swap periods</button>
+    <label id="variable-control">Variable<select id="variable"></select></label>
+    <button id="reset">Reset view</button>
+    <div class="zoom"><button id="zoom-in" aria-label="Zoom both maps in">+</button><button id="zoom-out" aria-label="Zoom both maps out">−</button><button id="zoom-reset">Fit both maps</button></div>
+  </section>
+  <p class="map-note">Both maps use the same colors, intervals, and geographic extent. Pan or zoom either map to move both. Select an area in either panel to compare its values. Ctrl-click or Command-click adds to the selection.</p>
+  <section class="panel comparison-maps" aria-label="Two-period comparison">
+    <div class="comparison-panel"><h2 id="left-title"></h2><p id="left-coverage"></p><svg id="left-map" viewBox="0 0 1000 520" role="group" tabindex="0" aria-label="Left map. Arrow keys pan both maps."></svg><svg id="left-population" role="img" aria-label="Left period population shares" hidden></svg></div>
+    <div class="comparison-panel"><h2 id="right-title"></h2><p id="right-coverage"></p><svg id="right-map" viewBox="0 0 1000 520" role="group" tabindex="0" aria-label="Right map. Arrow keys pan both maps."></svg><svg id="right-population" role="img" aria-label="Right period population shares" hidden></svg></div>
+  </section>
+  <section class="panel legend" id="legend" aria-label="Shared map legend"><h2 id="legend-title"></h2><svg id="legend-items" role="img" aria-label="One legend for both maps"></svg><p id="legend-note"></p></section>
+  <details class="panel population-details" id="population-details" hidden><summary>Population shares and coverage</summary><p id="population-note"></p><div class="table-scroll"><table><thead><tr><th>Period</th><th>Map category</th><th>People</th><th>Share</th><th>Population denominator</th></tr></thead><tbody id="population-rows"></tbody></table></div><button id="export-population">Population shares CSV</button></details>
+  <section class="panel comparison-details" aria-live="polite"><h2 id="detail-title">Choose an area</h2><p id="detail-values">Select an area to compare its values.</p><button id="clear-focus">Clear selection</button></section>
+  <section class="panel comparison-search"><label for="entity-search" id="search-label">Find areas</label><input id="entity-search" type="search" placeholder="Search by name or code"><p id="search-status" role="status"></p><div id="search-results"></div></section>
+  <section class="panel"><h2>Comparison data</h2><p id="table-note">The table and CSV follow the selected areas, both displayed periods, and the current variable. Search narrows the search results only. Missing observations remain missing.</p><div class="table-scroll"><table><thead id="table-head"></thead><tbody id="rows"></tbody></table></div></section>
+  <section class="downloads"><button id="export-svg">Save comparison SVG</button><button id="export-png">Save comparison PNG</button><button id="export-csv">Comparison data CSV</button><button id="export-json">All data JSON</button></section>
+  <section class="panel provenance"><h2>Sources and interpretation</h2><div id="sources"></div><p>This file contains both maps and all embedded periods. It works offline without R or a server. Geographic boundaries are held fixed across periods.</p></section>
+  <p id="download-status" role="status" aria-live="polite"></p>
+</main>
+<dialog id="figure-dialog" aria-labelledby="figure-dialog-title"><h2 id="figure-dialog-title">Download comparison</h2><p>Edit the headings for this figure. Blank fields omit headings.</p><label for="figure-title">Title</label><input id="figure-title" maxlength="240"><label for="figure-subtitle">Subtitle</label><textarea id="figure-subtitle" maxlength="600"></textarea><div class="figure-actions"><button id="figure-cancel">Cancel</button><button id="figure-download">Download</button></div></dialog>

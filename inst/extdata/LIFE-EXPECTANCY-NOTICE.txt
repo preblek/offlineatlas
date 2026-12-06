@@ -1,0 +1,56 @@
+World Bank life-expectancy comparison teaching snapshot
+
+Indicator SP.DYN.LE00.IN: life expectancy at birth, total (years).
+Indicator SP.POP.TOTL: total population, midyear estimates (people).
+World Bank, World Development Indicators; underlying sources include United
+Nations World Population Prospects and national statistical agencies.
+https://data.worldbank.org/indicator/SP.DYN.LE00.IN
+https://data.worldbank.org/indicator/SP.POP.TOTL
+https://databank.worldbank.org/metadataglossary/world-development-indicators/series/SP.POP.TOTL
+https://databank.worldbank.org/metadataglossary/world-development-indicators/series/SP.DYN.LE00.IN
+License: CC BY 4.0. https://creativecommons.org/licenses/by/4.0/
+Retrieved December 6, 2026. See life_expectancy_metadata.json for the API
+update date, request URLs, hashes and coverage counts.
+
+Prepared five-period subset for 1960, 1980, 2000, 2020 and 2024. Values are
+retained without rounding or imputation. Missing observations are null, not
+zero. Inflation adjustment is not applicable to a measure expressed in years.
+The source snapshot can differ from earlier publications after revisions.
+
+worldbank_life_expectancy.json contains country/economy observations separately
+from the World Bank's published WLD aggregate. Aggregate regions are excluded
+from the country table. The example matches country codes to Natural Earth's
+coarse 1:110m present-day boundaries, with an explicit KOS -> XKX match for
+Kosovo. No historical entity is reassigned to successors. Many small economies
+have source values but no polygon in this boundary snapshot; they remain in
+the bundled source table. Unmatched map areas and missing values are shown
+with the missing-data key. Coverage is documented alongside the example.
+
+The same present-day geometry is used for every period. This does not reconstruct
+1960 national boundaries or imply that all territories were independent then.
+Natural Earth boundaries are public domain. See WORLD-NOTICE.txt.
+
+Interpretation
+Life expectancy at birth is a period life-table estimate based on mortality
+rates prevailing in that period. It is not the observed average age at death,
+and a change between years is not a promise of extra years for each person.
+
+Country map colors show each country's reported life expectancy. They are not
+multiplied by population. A population-weighted mean of country values answers
+a different question from an unweighted mean across countries, and is not a
+newly constructed global life table. The World Bank labels its aggregation
+method as weighted average. This example retains its published WLD aggregate
+rather than reconstructing it from the subset of countries on the map.
+
+The bars use same-year population totals for all 217 country/economy records,
+including small economies without a polygon. Their denominator is the published
+World Bank WLD population total for that year. The sum of the reported country
+populations is smaller than this total. The residual is not assigned to an
+inferred country or category; it stays in the gray unclassified segment. Known
+population with missing life expectancy is included in that segment too.
+Missing population records remain null and are counted explicitly; their unknown
+population is not imputed. The denominator and residual are reported in the
+coverage table and CSV. No selected-area or map-extent filtering changes these
+worldwide bars. Percentage labels are rounded for display; CSV shares are raw
+proportions from zero to one. The bars describe residents of all ages, not the
+share of residents whose own age falls within a life-expectancy interval.

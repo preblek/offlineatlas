@@ -16,6 +16,10 @@ Assets live in the installed package extdata directory. Examples include
 \item \file{japan_prefectures_sf.geojson} (47 prefectures, geoBoundaries 2017
 snapshot from OpenStreetMap/Wambacher, ODbL 1.0).
 \item \file{OFAC-NOTICE.txt} and \file{JAPAN-NOTICE.txt} tutorial data notices.
+\item \file{worldbank_life_expectancy.json}, a five-period country/economy
+snapshot of life expectancy and population with separate published World Bank
+world aggregates, and
+\file{LIFE-EXPECTANCY-NOTICE.txt} for interpretation and reuse details.
 \item The \file{florence.svg} schematic illustration.
 \item \file{WORLD-NOTICE.txt} and \file{FLORENCE-NOTICE.txt} source notices.
 }

@@ -1,3 +1,27 @@
+# offlineatlas 0.0.15
+
+* Added set_comparison() for two-period area maps with a shared legend,
+  linked pan, zoom and selection, independent period selectors, search,
+  comparison CSV downloads and combined SVG/PNG figure exports. All data,
+  geometry and interactions remain embedded for standalone offline use.
+* as_ggplot() now accepts two periods for an editable faceted figure with
+  one shared legend and fixed geographic extent. Comparison settings supply
+  the default periods; a scalar time still produces a single snapshot.
+* Added a World Bank life-expectancy example using 1960, 1980, 2000, 2020
+  and 2024 snapshots, with interactive comparison and timeline exports,
+  static PNG/PDF figures, source attribution and coverage documentation.
+* Added set_population_bars() and population_shares(). Optional comparison
+  bars use explicit population totals, retain unclassified population, and
+  share map colors. Browser figure exports include the bars and a separate
+  CSV reports their values and coverage. No additional R dependencies are needed.
+* Added an installed, runnable life-expectancy vignette and synchronized R
+  script covering maps, shared legends, population bars and static composition.
+* Explained the distinction between country life expectancy, weighted
+  summaries and population shares. Missing observations remain missing,
+  and present-day boundaries are explicitly identified as fixed display shapes.
+* Preserved the edited OFAC, Japan and getting-started tutorials from GitHub.
+  Gallery validation now identifies missing demo links by name.
+
 # offlineatlas 0.0.14
 
 * Added a step-by-step OFAC state-map vignette, based on the worked tutorial.

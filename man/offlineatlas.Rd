@@ -27,9 +27,11 @@ Worked regional tutorials are available with
 \code{vignette("ofac-states", package = "offlineatlas")} and
 \code{vignette("japan-population", package = "offlineatlas")}.
 They use bundled CSV tables and sf boundaries without data downloads.
-It covers a GDP map, Florence marriages, an FDI timeline, presentation
+The getting-started tutorial covers a GDP map, Florence marriages, an FDI timeline, presentation
 options, and static figures. \code{\link{example_data}} reads bundled tables;
 \code{\link{example_file}} locates local assets and notices.
+For two-period maps, a shared-legend static figure and population-share bars,
+read \code{vignette("compare-periods", package = "offlineatlas")}.
 }
 \section{Presentation}{
 Use \code{\link{set_view}} for explicit or automatic regional framing.
@@ -53,6 +55,11 @@ Numeric breaks and categorical colors stay fixed across periods. Explicit NA,
 zero and negative observations remain distinct. See \code{\link{add_areas}}
 for panel requirements and \code{\link{add_edges}} for network coverage rules.
 Playback, selection and numeric country histories run in the browser.
+\code{\link{set_comparison}} enables two-period area comparisons with a shared
+legend. \code{\link{set_population_bars}} adds bars from supplied populations
+and explicit totals; \code{\link{population_shares}} exposes the calculations
+for static plotting and inspection. Missing and unallocated population stays
+in the unclassified category, without changing the denominator on selection.
 }
 \section{Current limits}{
 HTML maps use one equirectangular display projection, with longitude -180 to

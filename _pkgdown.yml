@@ -24,6 +24,8 @@ navbar:
         href: articles/ofac-states.html
       - text: Japan prefecture population
         href: articles/japan-population.html
+      - text: Life expectancy across two periods
+        href: articles/compare-periods.html
     gallery:
       text: Demo gallery
       href: articles/demo-gallery.html
@@ -33,14 +35,15 @@ articles:
   - getting-started
   - ofac-states
   - japan-population
+  - compare-periods
   - articles/demo-gallery
 reference:
 - title: Build an atlas
   desc: Start with data frames or sf geometries, then add areas, nodes, and relationships.
   contents: [offlineatlas, atlas, add_areas, add_nodes, add_edges]
 - title: Adjust the presentation
-  contents: [set_view, set_background, set_inset, set_controls, set_legend, set_style, set_palette, set_number_format, set_selection_card, set_export_options, set_preset, layout_network]
+  contents: [set_view, set_background, set_inset, set_controls, set_legend, set_style, set_palette, set_number_format, set_selection_card, set_export_options, set_comparison, set_population_bars, set_preset, layout_network]
 - title: Inspect and export
-  contents: [summary.offline_atlas, export_html, as_ggplot]
+  contents: [summary.offline_atlas, export_html, as_ggplot, population_shares]
 - title: Bundled examples
   contents: [example_data, example_file]

@@ -1,0 +1,109 @@
+{
+  "retrieved": "2026-12-06",
+  "api_metadata": {
+    "page": 1,
+    "pages": 1,
+    "per_page": 20000,
+    "total": 17290,
+    "sourceid": "2",
+    "lastupdated": "2026-11-11"
+  },
+  "population_api_metadata": {
+    "page": 1,
+    "pages": 1,
+    "per_page": 20000,
+    "total": 17290,
+    "sourceid": "2",
+    "lastupdated": "2026-11-11"
+  },
+  "requests": [
+    {
+      "url": "https://api.worldbank.org/v2/country/all/indicator/SP.DYN.LE00.IN?date=1960:2024&format=json&per_page=20000",
+      "sha256": "7c99021bbfc3861ad58d664643e470802a7548f8e6de9fc33386d2c443b70e52"
+    },
+    {
+      "url": "https://api.worldbank.org/v2/country/all/indicator/SP.POP.TOTL?date=1960:2024&format=json&per_page=20000",
+      "sha256": "ddbd3f1a6af66760376a1f37bb7a735f49286a1c77fb8bc12da179927c0835ab"
+    },
+    {
+      "url": "https://api.worldbank.org/v2/country?format=json&per_page=400",
+      "sha256": "c9acf3932785191a649cbc04c3056af4cf64a236e5c3b49d49be25ddb0440bce"
+    }
+  ],
+  "country_count": 217,
+  "observation_count": 1085,
+  "periods": [
+    1960,
+    1980,
+    2000,
+    2020,
+    2024
+  ],
+  "available": {
+    "1960": 215,
+    "1980": 216,
+    "2000": 217,
+    "2020": 217,
+    "2024": 217
+  },
+  "world_aggregate": [
+    {
+      "year": 1960,
+      "life_expectancy": 50.9418860745353,
+      "population": 3021512598
+    },
+    {
+      "year": 1980,
+      "life_expectancy": 62.1515000723228,
+      "population": 4437473406
+    },
+    {
+      "year": 2000,
+      "life_expectancy": 67.650477873849,
+      "population": 6161528496
+    },
+    {
+      "year": 2020,
+      "life_expectancy": 72.1832040176208,
+      "population": 7853863139
+    },
+    {
+      "year": 2024,
+      "life_expectancy": 73.4818184164654,
+      "population": 8140897523
+    }
+  ],
+  "population_coverage": [
+    {
+      "year": 1960,
+      "world_population": 3021512598,
+      "reported_country_population": 3010810885,
+      "missing_population_records": 1
+    },
+    {
+      "year": 1980,
+      "world_population": 4437473406,
+      "reported_country_population": 4419768868,
+      "missing_population_records": 1
+    },
+    {
+      "year": 2000,
+      "world_population": 6161528496,
+      "reported_country_population": 6139355967,
+      "missing_population_records": 0
+    },
+    {
+      "year": 2020,
+      "world_population": 7853863139,
+      "reported_country_population": 7830279316,
+      "missing_population_records": 0
+    },
+    {
+      "year": 2024,
+      "world_population": 8140897523,
+      "reported_country_population": 8117484624,
+      "missing_population_records": 0
+    }
+  ],
+  "preparation": "Exclude aggregate regions from observations; retain World Bank WLD separately. No imputation, rounding or inflation adjustment. Map KOS explicitly to World Bank XKX. Other IDs match exactly; no historical successor reassignment."
+}

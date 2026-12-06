@@ -67,7 +67,8 @@ copy_checked(list.files(file.path(root, "inst/examples"), pattern = "\\.R$", ful
 data_names <- c("ofac_state_penalties_2009_2025.csv", "us_states_sf.geojson",
   "OFAC-NOTICE.txt", "ofac_metadata.json",
   "japan_prefecture_population_2020_2025.csv", "japan_prefectures_sf.geojson",
-  "JAPAN-NOTICE.txt", "japan_metadata.json")
+  "JAPAN-NOTICE.txt", "japan_metadata.json",
+  "worldbank_life_expectancy.json", "life_expectancy_metadata.json", "LIFE-EXPECTANCY-NOTICE.txt")
 copy_checked(file.path(root, "inst/extdata", data_names), file.path(dest, "data"))
 # Record every freshly generated asset, including static figures that have no
 # visible version badge. The checker rejects missing or mismatched assets.

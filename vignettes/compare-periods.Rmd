@@ -1,0 +1,411 @@
+---
+title: "Life expectancy across two periods"
+output:
+  rmarkdown::html_vignette:
+    self_contained: true
+    mathjax: null
+vignette: >
+  %\VignetteIndexEntry{Life expectancy across two periods}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE, purl=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>",
+                     fig.width = 13, fig.height = 5)
+```
+
+This tutorial builds an interactive map of life expectancy, compares two years
+side by side, and makes a static figure with one shared legend. It also shows
+how to add population-share bars using the same colors as the maps.
+
+All data and boundaries are bundled with offlineatlas 0.0.15 or later. You can
+run this example without downloading anything once the package is installed.
+The complete script is available through
+`system.file("examples", "life_expectancy.R", package = "offlineatlas")`.
+
+On the documentation website, you can
+[open the interactive comparison](https://preblek.github.io/offlineatlas/demos/life-expectancy-comparison.html),
+[download the complete R script](https://preblek.github.io/offlineatlas/examples/life_expectancy.R),
+or [view the combined PDF](https://preblek.github.io/offlineatlas/images/life-expectancy-population.pdf).
+
+## 1. Read the World Bank data
+
+```{r read-life-expectancy}
+library(offlineatlas)
+stopifnot(packageVersion("offlineatlas") >= "0.0.15")
+
+snapshot <- jsonlite::fromJSON(example_file("worldbank_life_expectancy.json"))
+observations <- snapshot$observations
+world_totals <- snapshot$world_aggregate
+
+head(observations)
+snapshot$periods
+world_totals
+
+# Each country or economy has one row per period.
+stopifnot(!anyDuplicated(observations[c("id", "year")]))
+```
+
+`life_expectancy` is life expectancy at birth in years, from World Bank
+indicator `SP.DYN.LE00.IN`. `population` is the same year's total population,
+from `SP.POP.TOTL`. We use five snapshots: 1960, 1980, 2000, 2020 and 2024.
+
+Missing observations remain `NA`. They are not zeros. Country observations
+are separate from the World Bank's `WLD` aggregate in `world_totals`, so global
+and regional totals are not accidentally counted as additional countries.
+
+## 2. Read the geographic boundaries
+
+```{r read-world-boundaries}
+world <- sf::st_read(example_file("world_sf.geojson"), quiet = TRUE)
+
+# The two sources use different codes for Kosovo. Make that match explicit.
+world$source_id <- ifelse(world$id == "KOS", "XKX", world$id)
+
+# Use the data source's names where a corresponding record is available.
+country_names <- setNames(observations$label, observations$id)
+matched_names <- unname(country_names[world$source_id])
+world$label[!is.na(matched_names)] <- matched_names[!is.na(matched_names)]
+
+# Inspect both directions of the join before drawing the map.
+setdiff(world$source_id, observations$id)
+setdiff(observations$id, world$source_id)
+```
+
+The boundaries are simplified Natural Earth shapes. Some small economies
+have data but no polygon in this file. They will still count in the population
+bars. Conversely, a polygon without matching data will stay gray.
+
+The same present-day boundaries are used for every year. This example does
+not reconstruct historical borders or assume that every territory was an
+independent country in 1960. No historical entity is automatically reassigned
+to a successor.
+
+## 3. Join each period to the boundaries
+
+```{r join-life-expectancy}
+map_data <- do.call(rbind, lapply(snapshot$periods, function(year) {
+  frame <- world
+  period_data <- observations[observations$year == year, ]
+  joined <- match(frame$source_id, period_data$id)
+
+  frame$year <- year
+  frame$matched <- !is.na(joined)
+  frame$life_expectancy <- period_data$life_expectancy[joined]
+  frame$notes <- ifelse(
+    !frame$matched, "No matching World Bank economy.",
+    ifelse(is.na(frame$life_expectancy), "No reported value for this period.", "")
+  )
+  frame
+}))
+
+# Greenland uses its own records, not Denmark's.
+observations[observations$id == "GRL", c("id", "year", "life_expectancy")]
+
+# Count available observations on the map in each period.
+with(sf::st_drop_geometry(map_data),
+     tapply(!is.na(life_expectancy), year, sum))
+```
+
+## 4. Create a map with fixed colors and intervals
+
+Using the same breaks in every period makes the colors comparable. A green
+country must mean the same thing in both years. We use five intervals and keep
+their colors and labels in separate objects so they are easy to change.
+
+```{r create-life-map}
+breaks <- c(50, 60, 70, 80)
+colors <- c("#D86459", "#E7AA50", "#C7C568", "#7CAF71", "#338B80")
+band_labels <- c("Under 50", "50 to under 60", "60 to under 70",
+                 "70 to under 80", "80 and over")
+
+life <- atlas(
+  "Life expectancy at birth across countries",
+  description = "Compare periods using one fixed color scale.",
+  units = "years",
+  entity_name = "country or area",
+  entity_names = "countries and areas",
+  notice = paste(
+    "Period life expectancy at birth, not observed age at death.",
+    "Present-day boundaries are held fixed. Missing values are not imputed."
+  ),
+  sources = c(
+    "World Bank WDI, SP.DYN.LE00.IN and SP.POP.TOTL (CC BY 4.0); Natural Earth boundaries (public domain).",
+    paste("World Bank snapshot retrieved", snapshot$retrieved,
+          "; API updated", snapshot$lastupdated),
+    "https://data.worldbank.org/indicator/SP.DYN.LE00.IN",
+    "https://data.worldbank.org/indicator/SP.POP.TOTL"
+  )
+) |>
+  add_areas(
+    map_data, id = "id", label = "label", matched = "matched",
+    values = "life_expectancy", labels = "Life expectancy at birth",
+    time = "year", notes = "notes",
+    breaks = list(breaks), colors = list(colors)
+  ) |>
+  set_number_format(digits = 1) |>
+  set_palette(missing_color = "#DEDEDA", border_color = "#FFFFFF",
+              border_width = 0.5) |>
+  set_legend(
+    title = "Life expectancy at birth (years)", columns = 3,
+    labels = list(life_expectancy = band_labels),
+    missing_label = "No data / not classified"
+  )
+
+# Keep exports together. Use a folder you own if you want to retain them.
+output_dir <- file.path(tempdir(), "offlineatlas-life")
+dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
+
+# First export the ordinary single-map viewer with a timeline.
+export_html(life, file.path(output_dir, "life-expectancy-timeline.html"),
+            compress = TRUE, overwrite = TRUE)
+```
+
+The HTML file includes its data, shapes, JavaScript and CSS. It works without
+R, a server or an internet connection. The original `life` object stays
+available for other renderings.
+
+## 5. Put two periods side by side
+
+```{r compare-life-years}
+comparison <- set_comparison(life, times = c(1960, 2024))
+
+export_html(comparison,
+            file.path(output_dir, "life-expectancy-comparison.html"),
+            compress = TRUE, overwrite = TRUE)
+```
+
+Readers can change either year, swap the years, and select a country in either
+panel. Selection, pan and zoom are linked. The difference shown for a selected
+country is **right minus left**. If either value is unavailable, the difference
+is unavailable too. Changing a variable updates both panels and their legend.
+
+The two panels stack on a narrow screen. SVG and PNG downloads still show
+them side by side, with period labels, a shared legend and source captions.
+The download dialog lets readers change the title and subtitle.
+
+## 6. Make an editable static figure with one legend
+
+```{r static-comparison}
+figure <- as_ggplot(life, time = c(1960, 2024)) +
+  ggplot2::labs(
+    title = "Life expectancy at birth, 1960 and 2024",
+    subtitle = "Identical color intervals in both maps; values in years",
+    caption = paste(
+      "World Bank WDI (CC BY 4.0), retrieved 6 December 2026.",
+      "Natural Earth present-day boundaries (public domain). Missing data shown in gray.",
+      sep = "\n"
+    )
+  )
+
+figure
+
+dir.create(file.path(output_dir, "static"), showWarnings = FALSE)
+ggplot2::ggsave(file.path(output_dir, "static/life-expectancy-comparison.pdf"),
+                figure, width = 13, height = 4.8, bg = "white")
+ggplot2::ggsave(file.path(output_dir, "static/life-expectancy-comparison.png"),
+                figure, width = 13, height = 4.8, dpi = 150, bg = "white")
+```
+
+This is one ggplot with two facets and one shared legend. You can add ordinary
+ggplot2 themes, titles and captions. An explicit scalar time, such as
+`as_ggplot(life, time = 2024)`, still creates one map. Calling
+`as_ggplot(comparison)` uses the two periods configured above.
+
+## 7. Add population-share bars to the interactive maps
+
+A map color describes a country's life expectancy. A population-share bar
+answers a different question: **what share of people live in countries in each
+life expectancy range?** It includes people of all ages. For example, a segment
+labeled “70 and over” refers to their country's life expectancy, not their age.
+
+We supply the full country table, including small economies without a polygon.
+We also supply the World Bank's world population total as the denominator for
+each period. Population not allocated to the supplied country records remains
+in the gray segment, as does population with an unavailable life expectancy.
+Countries with missing population estimates are reported in the coverage counts.
+
+```{r population-bars}
+comparison <- set_population_bars(
+  comparison,
+  data = observations, id = "id", time = "year",
+  variable = "life_expectancy", value = "life_expectancy",
+  population = "population", totals = world_totals, total = "population",
+  title = "Share of the world's people, by country life expectancy",
+  denominator_label = "World population",
+  source = "World Bank WDI, SP.POP.TOTL and SP.DYN.LE00.IN, retrieved 6 December 2026 (CC BY 4.0)."
+)
+
+# Replace the earlier comparison export with this version, which adds bars.
+export_html(comparison,
+            file.path(output_dir, "life-expectancy-comparison.html"),
+            compress = TRUE, overwrite = TRUE)
+
+# Inspect the calculations before plotting them.
+shares <- population_shares(comparison, times = c(1960, 2024))
+shares[c("time", "label", "population", "share", "denominator")]
+stopifnot(all(abs(tapply(shares$share, shares$time, sum) - 1) < 1e-10))
+```
+
+The bars update when a period changes. They use the map's colors, intervals
+and missing-data key. Selecting a country or zooming does **not** change the
+bars' population denominator. The coverage table and **Population shares CSV**
+give exact values, including segments too small for a readable label.
+
+The package does not infer population weights from polygon size or from life
+expectancy. It rejects totals smaller than the sum of the supplied populations.
+When using your own data, exclude overlapping populations and aggregate rows.
+Use the same values in the population table and the map.
+
+## 8. Use those same shares in a static figure
+
+`population_shares()` returns a regular data frame. That lets you customize the
+bar with ggplot2. Here we preserve the map's category order and colors, and
+display percentage labels only where there is enough space.
+
+```{r static-population-bars}
+keys <- unique(shares$key)
+shares$key <- factor(shares$key, levels = keys)
+shares$time <- factor(shares$time, levels = c("1960", "2024"))
+shares$percentage <- ifelse(shares$share >= 0.05,
+                            sprintf("%.1f%%", 100 * shares$share), "")
+palette <- setNames(shares$color[match(keys, shares$key)], keys)
+labels <- setNames(shares$label[match(keys, shares$key)], keys)
+
+population_figure <- ggplot2::ggplot(
+  shares, ggplot2::aes(x = share, y = "Population", fill = key)
+) +
+  ggplot2::geom_col(width = 0.65,
+    position = ggplot2::position_stack(reverse = TRUE)) +
+  ggplot2::geom_text(ggplot2::aes(label = percentage), size = 3.5,
+    position = ggplot2::position_stack(vjust = 0.5, reverse = TRUE)) +
+  ggplot2::facet_wrap(~time, nrow = 1) +
+  ggplot2::scale_fill_manual(values = palette, breaks = keys, labels = labels,
+                            drop = FALSE, name = "Life expectancy at birth (years)") +
+  ggplot2::scale_x_continuous(limits = c(0, 1), expand = c(0, 0)) +
+  ggplot2::guides(fill = ggplot2::guide_legend(ncol = 3, byrow = TRUE,
+                                             title.position = "top")) +
+  ggplot2::labs(
+    title = "Share of the world's people, by country life expectancy",
+    subtitle = "All ages; denominator is the World Bank world population total for each year",
+    caption = paste(
+      "World Bank WDI, SP.DYN.LE00.IN and SP.POP.TOTL (CC BY 4.0), retrieved 6 December 2026.",
+      "Gray includes unclassified values and population not allocated to the supplied country records.",
+      "Natural Earth present-day boundaries (public domain); small economies may lack a map polygon.",
+      sep = "\n"
+    )
+  ) +
+  ggplot2::theme_void(base_size = 10) +
+  ggplot2::theme(
+    legend.position = "bottom", legend.text = ggplot2::element_text(size = 8),
+    legend.title = ggplot2::element_text(size = 9),
+    legend.key.size = grid::unit(3.2, "mm"),
+    strip.text = ggplot2::element_blank(), panel.spacing = grid::unit(5, "mm"),
+    plot.title = ggplot2::element_text(size = 12, face = "bold"),
+    plot.subtitle = ggplot2::element_text(size = 9),
+    plot.caption = ggplot2::element_text(size = 8, hjust = 0),
+    plot.margin = ggplot2::margin(5, 10, 10, 10)
+  )
+
+# Place the map and the bars in one figure using grid, which ships with R.
+# Show the single shared legend below the bars, rather than repeating it.
+map_grob <- ggplot2::ggplotGrob(
+  figure + ggplot2::labs(caption = NULL) +
+    ggplot2::theme(legend.position = "none")
+)
+bar_grob <- ggplot2::ggplotGrob(population_figure)
+stopifnot(length(map_grob$widths) == length(bar_grob$widths))
+map_grob$widths <- bar_grob$widths <-
+  grid::unit.pmax(map_grob$widths, bar_grob$widths)
+combined <- grid::grobTree(
+  grid::grobTree(map_grob, name = "maps",
+                 vp = grid::viewport(layout.pos.row = 1)),
+  grid::grobTree(bar_grob, name = "bars",
+                 vp = grid::viewport(layout.pos.row = 2)),
+  vp = grid::viewport(layout = grid::grid.layout(
+    nrow = 2, ncol = 1, heights = grid::unit(c(3.8, 2), "null")
+  )))
+```
+
+```{r show-combined, fig.height=6.3}
+grid::grid.newpage()
+grid::grid.draw(combined)
+
+ggplot2::ggsave(file.path(output_dir, "static/life-expectancy-population.pdf"),
+                combined, width = 13, height = 6.3, bg = "white")
+ggplot2::ggsave(file.path(output_dir, "static/life-expectancy-population.png"),
+                combined, width = 13, height = 6.3, dpi = 150, bg = "white")
+```
+
+The combined object is a grid figure containing two editable ggplots. Edit
+`figure` or `population_figure` and rebuild `combined` to change its appearance.
+The ordinary two-map output from `as_ggplot()` remains a ggplot and does not
+automatically include population bars. This composition step adds them.
+
+## 9. Try other periods and settings
+
+```{r alternatives, eval=FALSE, purl=FALSE}
+# Choose any two of the five bundled periods.
+alternative <- set_comparison(comparison, times = c(1980, 2020))
+export_html(alternative, "life-1980-2020.html", compress = TRUE)
+as_ggplot(alternative)
+population_shares(alternative, times = c(1980, 2020))
+
+# Recolor the map. Population bars use the updated palette on export.
+alternative <- set_palette(alternative, colors = c(
+  "#EFF3FF", "#BDD7E7", "#6BAED6", "#3182BD", "#08519C"
+))
+
+# Use a banded color-bar legend, or return to individual boxes.
+alternative <- set_legend(alternative, type = "bar",
+  labels = list(life_expectancy = band_labels))
+
+# Remove the population bars without rebuilding the map.
+maps_only <- set_population_bars(comparison, data = NULL)
+timeline <- set_comparison(maps_only, enabled = FALSE)
+
+# Open the interactive comparison you exported earlier.
+browseURL(file.path(output_dir, "life-expectancy-comparison.html"))
+```
+
+To use other indicators, prepare a country-period table, join it to boundaries,
+and choose meaningful fixed breaks. Population bars are optional. If you add
+them, supply same-period populations and an explicit denominator. The package
+supports one configured population-bar variable per atlas; its bars are hidden
+when a different map variable is selected.
+
+## Downloads and interpretation
+
+**Comparison data CSV** contains the current variable for both displayed
+periods and the selected mapped areas. Each area has one row per period, with
+raw values, status, notes, units and sources. **Population shares CSV** describes
+the whole supplied population for the displayed periods, independently of map
+selection. **All data JSON** contains every embedded period and the population
+inputs, including economies without a polygon.
+
+Life expectancy at birth is a period life-table measure based on mortality
+rates at that time. It is not the observed average age at death, nor a promise
+that each resident will live that long. Country colors are not multiplied by
+population. Population weighting is used to calculate the shares in the bars.
+
+A population-weighted average of country life expectancies is a different
+summary from these shares. It is also different from constructing a global
+life table using age-specific mortality rates. The World Bank describes its
+life expectancy aggregate as a weighted average. We retain its published
+`WLD` values separately and do not reconstruct them from the map's subset.
+
+The data were retrieved December 6, 2026. Revisions can cause differences from
+earlier graphics or publications. No inflation adjustment applies to years of
+life or population counts. World Bank data retain CC BY 4.0 attribution;
+Natural Earth boundaries are public domain.
+
+Read `LIFE-EXPECTANCY-NOTICE.txt` and `life_expectancy_metadata.json` with
+`example_file()` for preparation details, request URLs and coverage counts.
+See the World Bank's [life expectancy indicator](https://data.worldbank.org/indicator/SP.DYN.LE00.IN)
+and [population indicator](https://data.worldbank.org/indicator/SP.POP.TOTL).
+
+The comparison viewer supports area maps, not network comparisons. Static maps
+require retained `sf` geometry. Browser comparisons omit playback, history
+charts, backgrounds and geographic insets. An enabled inset produces a warning
+on export. All map and figure exports remain standalone and offline.

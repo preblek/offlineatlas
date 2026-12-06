@@ -5,6 +5,7 @@ as_ggplot <- function(x, variable = NULL, time = NULL, layers = NULL,
                       repel = TRUE, node_size_by = NULL, node_fill_by = NULL,
                       node_shape_by = NULL, node_fill = "#177b7b") {
   check_atlas(x)
+  if (is.null(time) && !is.null(x$comparison)) time <- unlist(x$comparison$times)
   if (!requireNamespace("ggplot2", quietly = TRUE) || !requireNamespace("sf", quietly = TRUE))
     stop("Required dependencies ggplot2 and sf could not be loaded; reinstall offlineatlas with its dependencies", call. = FALSE)
   layout <- match.arg(layout)
@@ -18,6 +19,7 @@ as_ggplot <- function(x, variable = NULL, time = NULL, layers = NULL,
     stop("Layouts and node styling are only available for network plots", call. = FALSE)
   if (!is.null(layers) || !is.null(source))
     stop("layers and source are only available for network plots", call. = FALSE)
+  if (length(time) > 1L) return(comparison_ggplot(x, time, variable))
   if (is.null(x$areas) || !length(x$variables))
     stop("Add nodes or areas with variables before creating a static plot", call. = FALSE)
   retained <- attr(x, "area_geometry", exact = TRUE)

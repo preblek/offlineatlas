@@ -72,6 +72,22 @@ for the function index. Every exported function has its own help page.
 
 **Getting started**
 
+To compare two periods of an area time series, use
+`set_comparison(my_atlas, times = c(1960, 2024))` before `export_html()`.
+For a static figure with two facets and one legend, use
+`as_ggplot(my_atlas, time = c(1960, 2024))`. Both periods must exist in your data.
+See the [life-expectancy comparison](https://preblek.github.io/offlineatlas/articles/compare-periods.html)
+for a complete example with bundled World Bank observations.
+The installed version is `vignette("compare-periods", package = "offlineatlas")`.
+Optional `set_population_bars()` adds bars using explicit population totals;
+`population_shares()` returns the values, labels and colors for plotting in R.
+The tutorial builds both the interactive comparison and a static composition
+with the maps, population bars and one shared legend. Its complete editable
+script is `system.file("examples", "life_expectancy.R", package = "offlineatlas")`.
+GitHub installations can include installed vignettes with
+`remotes::install_github("preblek/offlineatlas", build_vignettes = TRUE)`;
+the website tutorial and bundled R script do not require that build option.
+
 The installed tutorial walks through a GDP map, Florence marriage network,
 national FDI timeline, custom controls and legends, and a static ggplot figure.
 It explains identifier joins, fixed time-series geometry, missing values,
@@ -516,11 +532,16 @@ the package examples, tests and vignette. The filename includes the version
 from `DESCRIPTION`. A PDF manual can be built separately with
 `R CMD Rd2pdf .` when a working TeX installation is available.
 
-Version 0.0.11 passed local R package checks on macOS, including all ten test
-scripts and the getting-started vignette. The previous release also passed
-GitHub Actions checks on macOS, Windows, and Ubuntu.
+Version 0.0.15 passed local R package checks on macOS, including all 15 test
+scripts, help-page examples and rebuilding all four vignettes. The new
+comparison viewer passed Chrome checks with networking disabled, covering
+shared scales, missing values, population coverage, period controls, selection,
+SVG/PNG exports, CSV/JSON downloads and narrow-screen layouts. The documentation
+website, downloads and refreshed demos were also checked locally. GitHub Actions
+will check the uploaded revision on macOS, Windows and Ubuntu.
 
-Compressed and uncompressed exports were compared in Chrome 159 and Firefox 160
+For the earlier single-map viewer, compressed and uncompressed exports were
+compared in Chrome 159 and Firefox 160
 using local files with network access blocked. Eight fixtures passed checks for
 identical data and initial views, controls, and SVG, PNG, CSV, and JSON downloads.
 The checks also covered FDI history downloads and readable failure messages.
@@ -530,3 +551,4 @@ and variable selection. Safari's automation driver could not connect; Safari
 downloads were not verified because its download-permission prompt was declined.
 These browser checks and their tooling are retained in the research workspace,
 outside this package repository.
+The new comparison viewer has not yet been checked in Safari or Firefox.

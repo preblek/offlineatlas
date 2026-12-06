@@ -16,6 +16,12 @@ gzip_payload <- function(bytes) {
 
 export_html <- function(x, file, overwrite = FALSE, compress = FALSE) {
   check_atlas(x)
+  comparison <- !is.null(x$comparison)
+  if (comparison) {
+    comparison_periods(x, unlist(x$comparison$times))
+    if (isTRUE(x$inset$visible))
+      warning("Comparison output omits the geographic inset", call. = FALSE)
+  }
   scalar_text(file, "file")
   if (is.null(x$nodes) && is.null(x$areas)) stop("Add nodes or areas before export", call. = FALSE)
   if (!is.logical(overwrite) || length(overwrite) != 1 || is.na(overwrite)) stop("overwrite must be TRUE or FALSE", call. = FALSE)
@@ -36,6 +42,10 @@ export_html <- function(x, file, overwrite = FALSE, compress = FALSE) {
   if (!is.null(x$controls$initial_time) && !x$controls$initial_time %in% times)
     stop("initial_time is not present in the relationships or area periods", call. = FALSE)
   browser_data <- unclass(x)
+  if (!is.null(x$population_bars)) {
+    if (!comparison) warning("Population bars are shown only in the comparison viewer", call. = FALSE)
+    browser_data$population_bars$shares <- population_shares(x)
+  }
   # The exported viewer records the version doing the export, including when
   # x was restored from an older R session. The original object is unchanged.
   browser_data$package_version <- atlas_package_version()
@@ -49,9 +59,9 @@ export_html <- function(x, file, overwrite = FALSE, compress = FALSE) {
   read_asset <- function(name) paste(readLines(system.file("runtime", name,
     package = "offlineatlas", mustWork = TRUE), warn = FALSE, encoding = "UTF-8"), collapse = "\n")
   body <- gsub("{{PACKAGE_VERSION}}", html_escape(browser_data$package_version),
-    read_asset("body.html"), fixed = TRUE)
+    read_asset(if (comparison) "comparison-body.html" else "body.html"), fixed = TRUE)
   data_tag <- '<script id="atlas-data" type="application/json">'
-  runtime <- read_asset("atlas.js")
+  runtime <- read_asset(if (comparison) "comparison.js" else "atlas.js")
   loading <- ""
   if (compress) {
     payload <- jsonlite::base64_enc(gzip_payload(charToRaw(enc2utf8(payload))))
@@ -71,7 +81,8 @@ export_html <- function(x, file, overwrite = FALSE, compress = FALSE) {
   html <- paste0('<!doctype html>\n<html lang="en"><head><meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width,initial-scale=1">',
     '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src blob: data:; font-src \'none\'; connect-src \'none\'; base-uri \'none\'; form-action \'none\'">',
-    '<title>', html_escape(x$title), '</title><style>', read_asset("atlas.css"), '</style></head><body>',
+    '<title>', html_escape(x$title), '</title><style>', read_asset("atlas.css"),
+    if (comparison) read_asset("comparison.css") else "", '</style></head><body>',
     loading, body, data_tag, payload,
     '</script><script>', runtime, '</script></body></html>\n')
   dir.create(dirname(file), recursive = TRUE, showWarnings = FALSE)

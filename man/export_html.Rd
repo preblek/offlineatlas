@@ -13,6 +13,14 @@ export_html(x, file, overwrite = FALSE, compress = FALSE)
 Defaults to FALSE. The result is still a single HTML file, not a gzip archive.}
 }
 \details{
+With \code{\link{set_comparison}}, the export contains two area maps with a
+shared legend and linked selection, pan and zoom. SVG and PNG downloads contain
+both panels. Comparison data CSV contains both displayed periods. Optional
+\code{\link{set_population_bars}} adds matching population-share bars and a
+separate shares CSV. That CSV always covers the supplied population, independent
+of selected map areas. See these function pages for comparison-specific controls.
+The following single-view details apply to the ordinary atlas viewer.
+
 Search narrows the selection list and rankings without changing the map,
 statistics, or exports. Clear focus restores all entities while preserving
 filters, layout, and zoom. SVG and PNG captions identify the enabled layers,

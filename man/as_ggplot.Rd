@@ -12,7 +12,9 @@ dependencies installed with offlineatlas; saved figures and HTML viewers need no
 \arguments{
 \item{x}{An offline_atlas object. Area maps and network boundaries require sf polygon input to add_areas. Networks may also omit boundaries.}
 \item{variable}{An original area variable column name. NULL uses the first variable.}
-\item{time}{One period value, such as 2025. NULL uses the configured initial time,
+\item{time}{One period value, such as 2025, or exactly two distinct periods for
+a side-by-side area comparison with one shared legend. NULL uses the configured
+comparison periods when \code{set_comparison()} is enabled, otherwise the initial time,
 or the latest supplied period if no initial time is set. Do not supply time
 for a static area or edge table with no time column.}
 \item{layers}{Network relationship layer names. NULL includes all supplied layers;
@@ -51,6 +53,11 @@ ggplot2::ggsave to create PNG, PDF or SVG. SVG output with grDevices::svg uses
 the Cairo device. A plot is one static snapshot; HTML search, playback,
 selection, history charts and browser camera state do not carry into it.
 Visible insets produce a warning and are omitted.
+
+Two-period area output is one ggplot object with two facets in the supplied
+order, fixed geometry and one shared scale. Category legend counts are omitted
+in comparisons. It requires an area time series without network nodes. Use
+\code{\link{set_comparison}} to also enable two panels in the HTML export.
 
 Networks preserve all nodes, including isolates. Supplied positions are used
 unless layout requests an automatic arrangement.

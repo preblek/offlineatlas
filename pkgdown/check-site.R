@@ -61,9 +61,16 @@ check_site <- function(dest, expected_version = as.character(utils::packageVersi
   if (length(external_assets)) stop("Unexpected external website assets:\n", paste(external_assets, collapse = "\n"))
   gallery <- xml2::read_html(file.path(dest, "articles/demo-gallery.html"))
   downloads <- xml2::xml_attr(xml2::xml_find_all(gallery, "//a[@download]"), "href")
-  if (sum(grepl("\\.html$", downloads)) != 10L || anyDuplicated(downloads))
-    stop("Expected ten distinct HTML demo downloads and no duplicate download links.")
-  for (tutorial in c("ofac-states", "japan-population"))
+  required_demos <- c("world-bank-gdp", "eu-enlargement", "fdi-national-inflows",
+    "regional-gdp", "florence-families", "aid-atlas", "fdi-bilateral",
+    "florence-automatic", "ofac-states-2025-customized", "japan-population",
+    "life-expectancy-comparison")
+  missing_demos <- setdiff(paste0("../demos/", required_demos, ".html"), downloads)
+  if (length(missing_demos)) stop("Gallery source is missing download links for: ",
+    paste(missing_demos, collapse = ", "),
+    ". Upload the current vignettes/articles/demo-gallery.Rmd.")
+  if (anyDuplicated(downloads)) stop("Gallery has duplicate download links.")
+  for (tutorial in c("ofac-states", "japan-population", "compare-periods"))
     if (!file.exists(file.path(dest, "articles", paste0(tutorial, ".html"))))
       stop("Missing worked tutorial: ", tutorial)
   message("Validated ", length(pages), " HTML pages, local links, local assets, and ",
